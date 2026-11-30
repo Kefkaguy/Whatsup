@@ -58,10 +58,10 @@ export default function Navbar() {
               href={link.href}
               aria-current={
                 router.asPath === link.href
-                  ? link.href.includes("#")
+                  ? "page"
+                  : link.href !== "/" && router.asPath.split(/[?#]/)[0].startsWith(`${link.href}/`)
                     ? "location"
-                    : "page"
-                  : undefined
+                    : undefined
               }
             >
               {link.label}
@@ -97,10 +97,10 @@ export default function Navbar() {
               href={link.href}
               aria-current={
                 router.asPath === link.href
-                  ? link.href.includes("#")
+                  ? "page"
+                  : link.href !== "/" && router.asPath.split(/[?#]/)[0].startsWith(`${link.href}/`)
                     ? "location"
-                    : "page"
-                  : undefined
+                    : undefined
               }
               onClick={() => setIsOpen(false)}
             >

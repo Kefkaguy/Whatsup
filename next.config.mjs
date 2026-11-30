@@ -6,6 +6,11 @@ const nextConfig = {
   async redirects() {
     return [
       { source: "/boxspot/privacy", destination: "/privacy", permanent: true },
+      ...["boxspot", "liftcore", "petcare", "spendpause"].map(app => ({
+        source: `/${app}/support`,
+        destination: `/support/${app}`,
+        permanent: true,
+      })),
     ];
   },
 };
