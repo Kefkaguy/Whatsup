@@ -94,7 +94,7 @@ em { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; }
 .section-heading > p { font-size: 14px; line-height: 1.9; color: var(--muted); padding-bottom: 5px; }
 .projects { display: flex; flex-direction: column; gap: 35px; }
 .app-project { display: grid; grid-template-columns: 1fr 1.15fr; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: #faf9f5; }
-.theme-sand { --art-bg: #e9ded0; --art-ink: #6e563f; }
+.theme-forest { --art-bg: #07553B; --art-ink:#d9e057 ; }
 .theme-blue { --art-bg: #dce3ed; --art-ink: #4b6380; }
 .theme-sage { --art-bg: #dde3d1; --art-ink: #52623f; }
 .theme-pause { --art-bg: #fff0d7; --art-ink: #535e94; }
