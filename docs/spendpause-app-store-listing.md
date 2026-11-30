@@ -75,6 +75,8 @@ This uses the developer name already on your website. Replace it if a different 
 
 ## Website release status
 
-SpendPause is marked coming soon. When the app launches, set `storeUrl` in `lib/apps.js` to its public App Store link and change `status` to `released`. The shared buttons will become download links everywhere. Add real screenshots to `public/apps` and populate `screenshots` once available.
+SpendPause is live as [SpendPause: Your kind of pause](https://apps.apple.com/us/app/spendpause-your-kind-of-pause/id6820374407), released October 30, 2026. The website uses its live App Store URL and released status in `lib/apps.js`. Its three published screenshots (`public/apps/spendpause-1.jpg` through `spendpause-3.jpg`) and icon (`public/apps/spendpause-icon.jpg`) were downloaded from Apple's listing metadata on November 30, 2026. The product page displays these published screenshots; landing-page cards retain only the small app icons.
+
+Both collection goals are derived from `lib/apps.js`: entries with `status: "released"` and a download link count toward their own collection. App Store apps use `collection: "app-store"` and `storeUrl`; Windows apps use `collection: "windows"` and `downloadUrl`. Adding a released app updates its collection list and progress automatically. Targets are defined once in `appCollections` (50 for App Store, 30 for Windows).
 
 Metadata limits and field definitions: [Apple App Store Connect reference](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/).

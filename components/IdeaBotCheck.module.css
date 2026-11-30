@@ -1,0 +1,5 @@
+.check { border: 1px dashed #9aa39d; border-radius: 14px; padding: 14px; margin-top: 24px; min-width: 0; }
+.widget { min-width: 0; width: 100%; }
+.message { font-size: 12px; color: #4a5550; line-height: 1.5; overflow-wrap: anywhere; }
+.widget:not(:empty) + .message { margin-top: 8px; }
+.check .retry { display: inline-flex; min-height: 44px; padding: 10px 0 0; border: 0; background: transparent; color: #14171a; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

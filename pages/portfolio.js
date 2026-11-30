@@ -1,49 +1,99 @@
 import Head from "next/head"
 import Link from "next/link"
-import Image from "next/image"
-import { ArrowDown, ArrowUpRight, ArrowRight, Lightbulb, Mail, WifiOff } from "lucide-react"
+import { ArrowUpRight, ChevronDown } from "lucide-react"
 import { apps } from "@/lib/apps"
-import { mainStack, exploringStack, technologyIcons } from "@/lib/portfolio"
-import { PortfolioReveal, TechnologyChip } from "@/components/portfolio/PortfolioMotion"
-import Workbench from "@/components/portfolio/Workbench"
-import WebsiteGallery from "@/components/portfolio/WebsiteGallery"
-import Footer from "@/components/Footer"
+import { webProjects } from "@/lib/portfolio"
+import useActivePortfolioSection from "@/hooks/useActivePortfolioSection"
+import styles from "@/styles/Portfolio.module.css"
 
-function SkillGroup({ group, exploring = false }) {
-  const Icon = group.icon
-  return <PortfolioReveal as="article" className={"maker-skill-group " + (exploring ? "is-exploring" : "accent-" + group.tone)}><div className="maker-skill-heading"><span className="maker-category-icon"><Icon size={19} strokeWidth={1.5} aria-hidden="true" /></span><h3>{group.title}</h3></div><div className="maker-technologies">{group.tools.map(name => <TechnologyChip key={name} name={name} icon={technologyIcons[name]} />)}</div></PortfolioReveal>
+const sections = [
+  { id: "work", label: "Work", number: "01" },
+  { id: "stack", label: "Stack", number: "02" },
+  { id: "about", label: "About", number: "03" },
+  { id: "contact", label: "Contact", number: "04" },
+]
+const stack = [
+  { label: "Languages", tools: ["JavaScript", "TypeScript", "Bash / Shell", "SQL", "HTML", "CSS"] },
+  { label: "Frontend", tools: ["React", "Next.js", "Tailwind CSS"] },
+  { label: "Backend and data", tools: ["MongoDB", "MySQL", "PostgreSQL", "SQLite", "Firebase", "Supabase"] },
+  { label: "Runtime", tools: ["Node.js", "npm"] },
+  { label: "DevOps", tools: ["Git", "GitHub", "GitLab", "Docker"] },
+  { label: "Systems and servers", tools: ["Linux", "Ubuntu", "Windows", "macOS", "Apache", "Nginx"] },
+  { label: "API and testing", tools: ["Postman"] },
+  { label: "Editors", tools: ["Visual Studio Code", "Visual Studio", "PyCharm"] },
+]
+const projectDescriptions = {
+  boxspot: "Searchable storage with digital boxes and QR labels.",
+  liftcore: "Workouts, recovery and daily habits in one place.",
+  petcare: "Medications, reminders and health logs for pets.",
+  spendpause: "A wishlist with time to pause, think and decide.",
+  kefcull: "Local AI photo grouping with swipe-to-keep review.",
+}
+const selectedProjects = [
+  ...apps.map(app => ({ title: app.name, description: projectDescriptions[app.slug] || app.shortDescription, href: `/${app.slug}`, type: app.collection === "windows" ? "Windows · Desktop" : "iPhone · Swift" })),
+  { title: "KefTrade", description: "A research and simulation platform for trading ideas.", href: "https://github.com/Kefkaguy/KefTrade", type: "Python · FastAPI · PostgreSQL" },
+  { title: "KefCore website", description: "The studio site, with a featured shelf and an all-apps directory.", href: "/", type: "Next.js · Tailwind CSS" },
+]
+const crafts = [
+  { title: "Web", text: "Fast, clean sites and web apps with React and Next.js." },
+  { title: "Apps", text: "Native iPhone apps in Swift that are simple and private." },
+  { title: "Games", text: "Roblox games scripted in Luau." },
+  { title: "Design", text: "Interfaces and visuals in Figma, Photoshop and Canva." },
+]
+
+function ProjectRow({ project, number }) {
+  const external = project.href.startsWith("https://")
+  return <Link href={project.href} className={styles.projectRow} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+    <span className={styles.projectNumber}>{String(number).padStart(2, "0")}</span>
+    <div><h3>{project.title}</h3><p>{project.description}</p></div>
+    <span className={styles.projectType}>{project.type}</span>
+    <ArrowUpRight className={styles.projectArrow} size={24} aria-hidden="true" />
+    {external && <span className="sr-only"> (opens in a new tab)</span>}
+  </Link>
 }
 
 export default function PortfolioPage() {
-  return <>
-    <Head><title>Kefka | Full-stack web developer</title><meta name="description" content="Kefka’s personal portfolio: a full-stack web development toolkit, six personal website experiments, and independent apps." /></Head>
-    <main className="maker-page shell">
-      <section className="maker-hero">
-        <PortfolioReveal className="maker-intro"><span className="eyebrow">The person behind KefCore / Kefka</span><div className="maker-role"><span />Full-stack web developer</div><h1>Small idea.<br />Real code.<br /><em>Something useful.</em></h1><p>My main focus is full-stack web development. I work with JavaScript, TypeScript, React, Next.js, and the tools that connect an interface to its data.</p><p>I also build websites for fun—to try a new look, explore an interaction, or see where an idea goes.</p><div className="maker-hero-actions"><a href="#websites" className="button-primary">Explore my work <ArrowDown size={17} /></a><a href="mailto:hello@kefcore.com" className="text-link">Say hello <ArrowUpRight size={16} /></a></div></PortfolioReveal>
-        <PortfolioReveal><Workbench /></PortfolioReveal>
-      </section>
-      <nav className="maker-section-nav" aria-label="Portfolio sections"><span className="eyebrow">Take a look around</span><a href="#toolkit">01 <span>Main toolkit</span><ArrowDown size={13} /></a><a href="#exploring">02 <span>Learning & exploring</span><ArrowDown size={13} /></a><a href="#websites">03 <span>Website experiments</span><ArrowDown size={13} /></a><a href="#made-apps">04 <span>The apps</span><ArrowDown size={13} /></a></nav>
-
-      <section id="toolkit" className="maker-section">
-        <PortfolioReveal className="section-heading"><div><span className="eyebrow">01 / My main toolkit</span><h2>The tools I<br /><em>build with.</em></h2></div><p>My focus is the web, from the interface<br />to the database and the server.</p></PortfolioReveal>
-        <div className="maker-skills-grid">{mainStack.map(group => <SkillGroup key={group.title} group={group} />)}</div>
-      </section>
-      <section id="exploring" className="maker-section maker-exploring">
-        <PortfolioReveal className="maker-exploring-heading"><div><span className="eyebrow">02 / Learning & exploring</span><h2>Curiosity has<br /><em>a few side quests.</em></h2></div><div><span className="maker-learning-label"><Lightbulb size={14} aria-hidden="true" />Foundational familiarity</span><p>I have basic or introductory familiarity with these languages and tools. My depth varies, and I’m still learning—especially with languages such as C++.</p></div></PortfolioReveal>
-        <div className="maker-exploring-grid">{exploringStack.map(group => <SkillGroup key={group.title} group={group} exploring />)}</div>
-      </section>
-
-      <section id="websites" className="maker-section">
-        <PortfolioReveal className="section-heading"><div><span className="eyebrow">03 / Six websites. Just for fun.</span><h2>A little playground.<br /><em>A lot of possibilities.</em></h2></div><p>Personal projects and design experiments.<br />Different ideas, each with its own character.</p></PortfolioReveal>
-        <WebsiteGallery />
-      </section>
-
-      <section id="made-apps" className="maker-section maker-apps-section">
-        <PortfolioReveal className="section-heading"><div><span className="eyebrow">04 / Independent apps</span><h2>Useful beyond<br /><em>the browser.</em></h2></div><Link href="/#apps" className="text-link">Meet the KefCore collection <ArrowUpRight size={16} /></Link></PortfolioReveal>
-        <div className="maker-app-grid">{apps.map(app => <PortfolioReveal key={app.slug} as="article" className="maker-app-project"><Image src={app.iconPath || "/apps/" + app.slug + "-icon.jpg"} width={58} height={58} alt="" /><span className="eyebrow">{app.category} / {app.platform || "iPhone"}</span><h3>{app.name}</h3>{app.status === "coming-soon" && <span className="pause-label portfolio-coming-soon">Coming soon</span>}<p>{app.shortDescription}</p><Link href={"/" + app.slug} className="text-link">Explore app <ArrowUpRight size={16} /></Link></PortfolioReveal>)}</div>
-      </section>
-      <PortfolioReveal as="section" className="maker-contact"><div><span className="eyebrow">An idea worth talking about?</span><h2>Let’s make<br /><em>something useful.</em></h2><p>A website, an app idea, or a simple hello. My inbox is open.</p></div><a href="mailto:hello@kefcore.com" className="maker-contact-link"><Mail size={21} strokeWidth={1.5} aria-hidden="true" /><span>hello@kefcore.com</span><ArrowUpRight size={23} aria-hidden="true" /></a><div className="maker-contact-note"><WifiOff size={15} aria-hidden="true" />Have an offline app idea? <Link href="/ideas">Add it to the notebook <ArrowRight size={14} /></Link></div></PortfolioReveal>
-    </main>
-    <Footer />
-  </>
+  const { activeSection, contentRef } = useActivePortfolioSection(sections)
+  return <div className={styles.page} id="portfolio-top">
+    <Head><title>Erik Gaboyan | Developer & designer</title><meta name="description" content="Erik Gaboyan: web developer, app developer and designer in Glendale, California. Websites, private iPhone apps and Roblox games. Open to freelance work." /></Head>
+    <a href="#portfolio-content" className={styles.skipLink}>Skip to portfolio content</a>
+    <div className={styles.layout}>
+      <aside className={styles.sidebar} aria-label="About Erik and portfolio navigation">
+        <a href="#portfolio-top" className={styles.personalBrand}><span>eg</span>Erik Gaboyan</a>
+        <div className={styles.profile}>
+          <span className={styles.availability}><span aria-hidden="true" />Open to freelance work</span>
+          <p className={styles.role}>Web developer, app developer and designer.</p>
+          <p className={styles.location}>Based in Glendale, CA. Building websites, iPhone apps and Roblox games.</p>
+        </div>
+        <nav className={styles.sectionNav} aria-label="Portfolio sections">{sections.map(section => <a key={section.id} href={`#${section.id}`} className={styles.sectionLink} aria-current={activeSection === section.id ? "location" : undefined}>
+          <span className={styles.navNumber}>{section.number}</span><span className={styles.navLabel}>{section.label}</span>
+        </a>)}</nav>
+        <div className={styles.sidebarFooter}><a href="#contact" className={`${styles.button} ${styles.accentButton}`}>Start a project</a><span>© 2026 Erik Gaboyan</span></div>
+      </aside>
+      <main ref={contentRef} id="portfolio-content" className={styles.content}>
+        <section className={`${styles.card} ${styles.intro}`} aria-labelledby="portfolio-title">
+          <div className={styles.introCopy}><p className={styles.eyebrow}>Portfolio 2026</p><h1 id="portfolio-title">I make <span className={styles.highlight}>useful little things</span> that look and feel good.</h1><p className={styles.introDescription}>From clean full-stack websites to simple, private iPhone apps. I handle the design and the code, so the whole thing feels like one idea.</p></div>
+          <div className={styles.badge} aria-hidden="true"><svg viewBox="0 0 132 132"><defs><path id="portfolio-badge-circle" d="M66,66 m-52,0 a52,52 0 1,1 104,0 a52,52 0 1,1 -104,0" /></defs><text><textPath href="#portfolio-badge-circle">WEB · APPS · GAMES · DESIGN · </textPath></text></svg><span /></div>
+        </section>
+        <section id="work" className={`${styles.card} ${styles.section}`} aria-labelledby="work-title">
+          <div className={styles.sectionHeading}><h2 id="work-title">Selected work</h2><p>Mostly built under my studio, KefCore.</p></div>
+          <div className={styles.projectList}>{selectedProjects.map((project, index) => <ProjectRow key={project.href} project={project} number={index + 1} />)}</div>
+          <details className={styles.experiments}><summary>Website experiments<span>{webProjects.length} projects <ChevronDown size={19} aria-hidden="true" /></span></summary><div className={styles.projectList}>{webProjects.map((project, index) => <ProjectRow key={project.id} number={index + 1} project={{ title: project.title, description: project.description, href: project.url, type: project.kind }} />)}</div></details>
+        </section>
+        <section id="stack" className={`${styles.card} ${styles.section} ${styles.stack}`} aria-labelledby="stack-title">
+          <p className={styles.eyebrow}>The toolbox</p><h2 id="stack-title">What I build with.</h2>
+          <div className={styles.stackList}>{stack.map(group => <div key={group.label} className={styles.stackRow}><h3>{group.label}</h3><ul>{group.tools.map(tool => <li key={tool}>{tool}</li>)}</ul></div>)}</div>
+        </section>
+        <section id="about" className={`${styles.card} ${styles.section}`} aria-labelledby="about-title">
+          <p className={styles.eyebrow}>About</p><h2 id="about-title" className={styles.aboutTitle}>One person, four crafts.</h2>
+          <div className={styles.crafts}>{crafts.map(craft => <div key={craft.title}><h3>{craft.title}</h3><p>{craft.text}</p></div>)}</div>
+          <p className={styles.languages}>I speak English, Russian and Armenian.</p>
+        </section>
+        <section id="contact" className={`${styles.card} ${styles.section} ${styles.contact}`} aria-labelledby="contact-title">
+          <p id="contact-title" className={styles.eyebrow}>Have a project in mind?</p><a href="mailto:hello@kefcore.com" className={styles.mail}>hello@kefcore.com</a>
+          <div className={styles.contactLinks}><a href="https://github.com/Kefkaguy" target="_blank" rel="noopener noreferrer" className={`${styles.button} ${styles.darkButton}`}>GitHub <ArrowUpRight size={16} aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span></a><a href="mailto:hello@kefcore.com" className={`${styles.button} ${styles.darkButton}`}>Email me <ArrowUpRight size={16} aria-hidden="true" /></a></div>
+        </section>
+      </main>
+    </div>
+  </div>
 }

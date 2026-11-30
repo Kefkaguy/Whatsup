@@ -7,6 +7,7 @@ import AppStoreLink from "@/components/AppStoreLink"
 import SpendPauseArt from "@/components/SpendPauseArt"
 import KefCullArt from "@/components/KefCullArt"
 import Footer from "@/components/Footer"
+import { appCollections } from "@/lib/apps"
 
 export default function AppProductPage({ app }) {
   const screenshots = app.screenshots ?? [1, 2, 3]
@@ -18,9 +19,9 @@ export default function AppProductPage({ app }) {
         <meta name="description" content={app.shortDescription} />
       </Head>
       <main className={`product-page shell theme-${app.theme}`}>
-        <Link href="/#apps" className="breadcrumb">
+        <Link href={`${appCollections[app.collection]?.href || "/"}#apps`} className="breadcrumb">
           <ArrowLeft size={15} />
-          Back to the collection
+          {app.collection === "windows" ? "Back to Windows apps" : "Back to the collection"}
         </Link>
         <section className="product-hero">
           <Reveal>

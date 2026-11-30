@@ -10,7 +10,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test:ideas": "node --test tests/ideas.test.mjs"
+    "test:ideas": "node --test tests/ideas.test.mjs",
+    "test:apps": "node --test tests/apps.test.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.0",

@@ -1,12 +1,19 @@
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
+import Image from "next/image"
 import { useRouter } from "next/router"
 import { ArrowUpRight, Menu, X } from "lucide-react"
-import Brand from "@/components/Brand"
+import styles from "./Navbar.module.css"
 
-const links = [{ label: "The apps", href: "/#apps" }, { label: "Our approach", href: "/#about" }, { label: "App ideas", href: "/ideas" }, { label: "Portfolio", href: "/portfolio" }, { label: "Support", href: "/support" }]
+const links = [
+  { label: "iPhone apps", href: "/" },
+  { label: "Windows apps", href: "/windows" },
+  { label: "App ideas", href: "/ideas" },
+  { label: "Portfolio", href: "/portfolio" },
+  { label: "Support", href: "/support" },
+]
 
-export default function AdvancedNavbar() {
+export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const router = useRouter()
@@ -17,21 +24,92 @@ export default function AdvancedNavbar() {
     window.addEventListener("scroll", onScroll, { passive: true })
     return () => window.removeEventListener("scroll", onScroll)
   }, [])
-  useEffect(() => { setIsOpen(false) }, [router.asPath])
+  useEffect(() => {
+    setIsOpen(false)
+  }, [router.asPath])
   useEffect(() => {
     if (!isOpen) return
-    const onKeyDown = event => { if (event.key === "Escape") { setIsOpen(false); menuButton.current?.focus() } }
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setIsOpen(false)
+        menuButton.current?.focus()
+      }
+    }
     document.addEventListener("keydown", onKeyDown)
     return () => document.removeEventListener("keydown", onKeyDown)
   }, [isOpen])
   return (
-    <header className={`site-header ${scrolled ? "is-scrolled" : ""}`}>
-      <nav className="shell navbar" aria-label="Main navigation">
-        <Brand priority />
-        <div className="desktop-nav">{links.map(link => <Link key={link.href} href={link.href} className="nav-link" aria-current={router.asPath === link.href ? "page" : undefined}>{link.label}</Link>)}<a href="mailto:hello@kefcore.com" className="nav-contact">Let’s talk <ArrowUpRight size={15} /></a></div>
-        <button ref={menuButton} className="menu-toggle" type="button" aria-expanded={isOpen} aria-controls="mobile-navigation" aria-label={isOpen ? "Close menu" : "Open menu"} onClick={() => setIsOpen(!isOpen)}>{isOpen ? <X size={21} /> : <Menu size={21} />}</button>
-      </nav>
-      {isOpen && <div id="mobile-navigation" className="mobile-nav shell">{links.map(link => <Link key={link.href} href={link.href} onClick={() => setIsOpen(false)}>{link.label}<ArrowUpRight size={17} /></Link>)}<a href="mailto:hello@kefcore.com" onClick={() => setIsOpen(false)}>Let’s talk <ArrowUpRight size={17} /></a></div>}
+    <header className={`${styles.header} ${scrolled ? styles.scrolled : ""}`}>
+      <div className={styles.navbar}>
+        <Link href="/" className={styles.brand} aria-label="KefCore home">
+          <Image
+            src="/brand/kefcore-icon.png"
+            alt=""
+            width={34}
+            height={34}
+            priority
+          />
+          <span>KefCore</span>
+        </Link>
+        <nav className={styles.desktopNav} aria-label="Main navigation">
+          {links.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              aria-current={
+                router.asPath === link.href
+                  ? link.href.includes("#")
+                    ? "location"
+                    : "page"
+                  : undefined
+              }
+            >
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+        <div className={styles.actions}>
+          <a href="mailto:hello@kefcore.com" className={styles.contact}>
+            Let’s talk
+          </a>
+          <button
+            ref={menuButton}
+            className={styles.menuToggle}
+            type="button"
+            aria-expanded={isOpen}
+            aria-controls="mobile-navigation"
+            aria-label={isOpen ? "Close menu" : "Open menu"}
+            onClick={() => setIsOpen(!isOpen)}
+          >
+            {isOpen ? <X size={21} /> : <Menu size={21} />}
+          </button>
+        </div>
+      </div>
+      {isOpen && (
+        <nav
+          id="mobile-navigation"
+          className={styles.mobileNav}
+          aria-label="Mobile navigation"
+        >
+          {links.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              aria-current={
+                router.asPath === link.href
+                  ? link.href.includes("#")
+                    ? "location"
+                    : "page"
+                  : undefined
+              }
+              onClick={() => setIsOpen(false)}
+            >
+              {link.label}
+              <ArrowUpRight size={17} aria-hidden="true" />
+            </Link>
+          ))}
+        </nav>
+      )}
     </header>
   )
 }

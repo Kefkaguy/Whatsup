@@ -54,6 +54,43 @@ test("bot verification rejects bad host/action and failed checks", async () => {
   for (const result of [{ success: false }, { success: true, action: "other", hostname: "kefka.vercel.app" }, { success: true, action: "submit-idea", hostname: "evil.example" }]) assert.equal(await run(result), false)
   assert.equal(await verifyTurnstile("token", async () => ({ ok: false }), env), false)
 })
+
+test("custom-domain origin and Turnstile hostname checks agree on the canonical www domain", async () => {
+  const env = { NEXTAUTH_URL: "https://www.kefcore.com", TURNSTILE_SECRET_KEY: "test-secret" }
+  const req = origin => ({ headers: { origin, "sec-fetch-site": "same-origin" } })
+  assert.equal(sameOrigin(req("https://www.kefcore.com"), env), true)
+  for (const origin of ["https://kefcore.com", "https://kefka.vercel.app", "https://www.kefcore.com.evil.example"]) {
+    assert.equal(sameOrigin(req(origin), env), false)
+  }
+  const verify = hostname => verifyTurnstile("token", async () => ({ ok: true, json: async () => ({ success: true, action: "submit-idea", hostname }) }), env)
+  assert.equal(await verify("www.kefcore.com"), true)
+  assert.equal(await verify("kefka.vercel.app"), false)
+})
+
+test("public widget configuration is available independently of database readiness", async () => {
+  const keys = ["MONGODB_URI", "NEXT_PUBLIC_TURNSTILE_SITE_KEY", "TURNSTILE_SECRET_KEY"]
+  const saved = Object.fromEntries(keys.map(key => [key, process.env[key]]))
+  const response = () => ({ statusCode: 200, setHeader() {}, status(code) { this.statusCode = code; return this }, json(body) { this.body = body; return this } })
+  try {
+    delete process.env.MONGODB_URI
+    process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY = "public-widget-key"
+    process.env.TURNSTILE_SECRET_KEY = "server-secret-must-stay-private"
+    const handler = createIdeasHandler({ database: async () => { throw new Error("Database unavailable") }, reportFailure() {} })
+    const empty = response(); await handler({ method: "GET" }, empty)
+    assert.equal(empty.statusCode, 200)
+    assert.equal(empty.body.accepting, false)
+    assert.equal(empty.body.turnstileSiteKey, "public-widget-key")
+    process.env.MONGODB_URI = "mongodb://test"
+    const unavailable = response(); await handler({ method: "GET" }, unavailable)
+    assert.equal(unavailable.statusCode, 503)
+    assert.equal(unavailable.body.turnstileSiteKey, "public-widget-key")
+    assert.equal(JSON.stringify([empty.body, unavailable.body]).includes(process.env.TURNSTILE_SECRET_KEY), false)
+  } finally {
+    for (const [key, value] of Object.entries(saved)) {
+      if (value === undefined) delete process.env[key]; else process.env[key] = value
+    }
+  }
+})
 test("concurrent requests cannot exceed the shared MongoDB quota", async () => {
   const now = Date.UTC(2026, 9, 7, 12)
   const results = await Promise.all(Array.from({ length: 30 }, () => consumeQuota(db, "same-ip", "daily", 3, 86400000, now)))
