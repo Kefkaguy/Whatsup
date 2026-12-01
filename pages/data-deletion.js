@@ -14,7 +14,7 @@ export default function DataDeletionPage() {
         catalog data, and keep your original photos separate from catalog data.
       </p>
       <p>
-        If you need help with a data deletion question, email
+        If you need help with a data deletion question, email{" "}
         <a href="mailto:support@kefcore.com">support@kefcore.com</a> with the app name and request details.
       </p>
     </LegalPage>
