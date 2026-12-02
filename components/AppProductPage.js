@@ -10,7 +10,7 @@ import styles from "@/styles/Product.module.css"
 
 const themes = {
   forest: { background: "#1b5e3f", color: "#fff" },
-  blue: { background: "#0f1a33", color: "#fff" },
+  blue: { background: "#316130", color: "#fff" },
   sage: { background: "#d6e5cf", color: "#14171a" },
   pause: { background: "#ffd66b", color: "#14171a" },
   cull: { background: "#1b2a24", color: "#fff" },

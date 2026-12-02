@@ -53,7 +53,7 @@
 .featureGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .featureCard { border-radius: 28px; padding: 30px; display: flex; flex-direction: column; gap: 14px; min-width: 0; overflow: hidden; }
 .boxspot { background: #1b5e3f; color: #fff; }
-.liftcore { background: #0f1a33; color: #fff; }
+.liftcore { background: #316130; color: #fff; }
 .petcare { background: #d6e5cf; }
 .cardHeading { display: flex; align-items: center; gap: 12px; justify-content: space-between; }
 .cardHeading .eyebrow { font-size: 11px; letter-spacing: .07em; }
