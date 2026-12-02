@@ -528,7 +528,7 @@ button:disabled:hover { transform: none; }
 .maker-section > .section-heading { margin-bottom: 32px; }
 .maker-skills-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .accent-amber { --accent: #956f21; --accent-wash: #f2ead6; }
-.accent-blue { --accent: #446b85; --accent-wash: #e5edf1; }
+.accent-blue { --accent: #0099ff; --accent-wash: #e5edf1; }
 .accent-green { --accent: #536b43; --accent-wash: #e8eddf; }
 .accent-rose { --accent: #98644f; --accent-wash: #f3e8e1; }
 .accent-purple { --accent: #786580; --accent-wash: #ece7ef; }
