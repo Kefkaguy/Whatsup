@@ -79,6 +79,11 @@ export default function Home() {
       </section>
       <div className={styles.trustStrip}><div className={styles.wrap}><span>Privacy first</span><span>Offline ready</span><span>No account needed</span><span>Built with care</span></div></div>
       <CollectionGoal collection="app-store" />
+      <div className={styles.wrap}>
+        <Link href="/ideas#share-idea" className={`${styles.button} ${styles.darkButton}`} style={{ marginTop: 24 }}>
+          Suggest the next app <ArrowRight size={16} aria-hidden="true" />
+        </Link>
+      </div>
       <section id="apps" className={`${styles.wrap} ${styles.featured}`} aria-labelledby="featured-title">
         <div className={styles.featuredHeading}><h2 id="featured-title">Featured.<br />Most loved.</h2><p>Small apps for the everyday. Explore the collection and find a little more room for what matters. <a href="#all">Browse every app</a></p></div>
         <div className={styles.featureGrid}>{featured.map((app, index) => <FeaturedApp key={app.slug} app={app} index={index} />)}</div>
