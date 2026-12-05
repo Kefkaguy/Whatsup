@@ -2,6 +2,8 @@ This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next
 
 ## App ideas and personal portfolio
 
+The separate [KefCore Admin setup guide](docs/admin-setup.md) covers idea moderation, app/theme/artwork editing, homepage and portfolio drafts, email/GitHub sign-in, and production rollout. Initialize existing content with `npm run seed:content` **before deploying the public content reader**, then run `npm run dev:admin` for the owner workspace.
+
 See [the setup guide](docs/ideas-setup.md) for MongoDB, bot protection, owner sign-in, moderation, and environment variables. Copy `.env.example` to `.env.local` to configure the feature.
 
 ## Getting Started

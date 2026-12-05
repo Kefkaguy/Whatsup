@@ -1,15 +1,14 @@
 import SupportPage from "@/components/SupportPage"
-import { apps, getAppBySlug } from "@/lib/apps"
+import ContentUnavailable from "@/components/ContentUnavailable"
+import { contentProps } from "@/lib/content/public-props.mjs"
 
-export default function AppSupportPage({ app }) {
-  return <SupportPage key={app.slug} app={app} />
+export default function AppSupportPage({ app, catalog, contentUnavailable }) {
+  return contentUnavailable ? <ContentUnavailable /> : <SupportPage key={app.slug} app={app} catalog={catalog} />
 }
 
-export function getStaticPaths() {
-  return { paths: apps.map(app => ({ params: { appname: app.slug } })), fallback: false }
-}
-
-export function getStaticProps({ params }) {
-  const app = getAppBySlug(params.appname)
-  return app ? { props: { app } } : { notFound: true }
+export async function getServerSideProps(context) {
+  const result = await contentProps(context)
+  if (result.props.contentUnavailable) return result
+  const app = result.props.content.apps.find(app => app.slug === context.params.appname)
+  return app ? { props: { app, catalog: result.props.content.apps } } : { notFound: true }
 }

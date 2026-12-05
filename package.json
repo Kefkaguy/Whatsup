@@ -11,7 +11,12 @@
     "start": "next start",
     "lint": "next lint",
     "test:ideas": "node --test tests/ideas.test.mjs",
-    "test:apps": "node --test tests/apps.test.mjs"
+    "test:apps": "node --test tests/apps.test.mjs",
+    "dev:admin": "npm run dev --workspace=@kefcore/admin",
+    "build:admin": "npm run build --workspace=@kefcore/admin",
+    "seed:content": "node scripts/seed-content.mjs",
+    "test:content": "node --test tests/content.test.mjs",
+    "test:admin:integration": "node scripts/test-admin-integration.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.0",
@@ -56,7 +61,7 @@
     "lucide-react": "^0.439.0",
     "mongodb": "^7.7.0",
     "motion": "14.0.0",
-    "next": "15.5.27",
+    "next": "15.5.29",
     "next-auth": "^4.24.15",
     "next-themes": "^0.3.0",
     "react": "^18",
@@ -77,11 +82,17 @@
     "tailwindcss-animated": "^2.0.0",
     "tailwindcss-gradients": "^3.0.0",
     "vaul": "^0.9.2",
-    "zod": "^3.23.8"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "mongodb-memory-server": "^11.3.0",
     "postcss": "^8",
     "tailwindcss": "^3.4.1"
-  }
+  },
+  "overrides": {
+    "next": { "postcss": "^8.5.34" }
+  },
+  "workspaces": [
+    "apps/admin"
+  ]
 }

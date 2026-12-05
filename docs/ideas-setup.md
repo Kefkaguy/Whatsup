@@ -1,5 +1,7 @@
 # App ideas & personal portfolio
 
+The new [separate admin app](admin-setup.md) manages ideas and editable site content with email and GitHub sign-in. Follow that guide for the new setup and cutover. The owner sign-in instructions below describe the legacy review page retained until cutover; public submissions now depend on database, bot protection, rate-limit secret, and canonical `SITE_URL`, independently of admin sign-in credentials.
+
 ## Pages
 
 - `/ideas`: visitor form and up to 30 newest approved ideas, with category filters.

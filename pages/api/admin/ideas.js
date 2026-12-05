@@ -3,10 +3,12 @@ import { ObjectId } from "mongodb"
 import { authOptions, adminAuthReady } from "@/lib/auth"
 import { getIdeasDb, sameOrigin, serializeIdea } from "@/lib/ideas-server.mjs"
 import { reportIdeasFailure } from "@/lib/ideas-diagnostics.mjs"
+import { adminAppUrl } from "@/lib/content/cutover.mjs"
 
 export const config = { api: { bodyParser: { sizeLimit: "2kb" } } }
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store")
+  if (adminAppUrl()) return res.status(410).json({ error: "Idea review has moved to the separate admin app." })
   if (!["GET", "PATCH", "DELETE"].includes(req.method)) { res.setHeader("Allow", "GET, PATCH, DELETE"); return res.status(405).end() }
   if (!adminAuthReady()) return res.status(503).json({ error: "Admin sign-in is not configured." })
   const session = await getServerSession(req, res, authOptions)
