@@ -4,9 +4,12 @@ import { useEffect, useState } from "react"
 import { signIn, signOut } from "next-auth/react"
 import { getServerSession } from "next-auth/next"
 import { adminAuthReady, authOptions } from "@/lib/auth"
+import { adminAppUrl } from "@/lib/content/cutover.mjs"
 
 export async function getServerSideProps({ req, res }) {
   res.setHeader("Cache-Control", "private, no-store")
+  const adminUrl = adminAppUrl()
+  if (adminUrl) return { redirect: { destination: `${adminUrl}/ideas`, permanent: false } }
   const authReady = adminAuthReady()
   const session = authReady ? await getServerSession(req, res, authOptions) : null
   return { props: { authReady, isAdmin: Boolean(session?.isAdmin) } }

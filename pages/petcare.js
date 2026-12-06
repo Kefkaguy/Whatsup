@@ -1,6 +1,3 @@
-import AppProductPage from "@/components/AppProductPage"
-import { getAppBySlug } from "@/lib/apps"
-
-export default function PetCarePage() {
-  return <AppProductPage app={getAppBySlug("petcare")} />
-}
+import { productProps } from "@/lib/content/product-props.mjs"
+export { default } from "@/components/content/ProductView"
+export const getServerSideProps = context => productProps(context, "petcare")

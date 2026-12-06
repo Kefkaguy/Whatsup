@@ -126,7 +126,8 @@ test("owner authorization uses a stable ID and configuration fails closed", () =
   assert.equal(submissionsReady({}), false)
   const ready = { MONGODB_URI: "mongodb://test", TURNSTILE_SECRET_KEY: "secret", NEXT_PUBLIC_TURNSTILE_SITE_KEY: "public", IDEAS_IP_HASH_SECRET: "x".repeat(32), NEXTAUTH_SECRET: "y".repeat(32), NEXTAUTH_URL: "https://kefka.vercel.app", GITHUB_ID: "id", GITHUB_SECRET: "secret", IDEAS_ADMIN_GITHUB_ID: "123" }
   assert.equal(submissionsReady(ready), true)
-  for (const key of Object.keys(ready)) assert.equal(submissionsReady({ ...ready, [key]: "" }), false)
+  for (const key of ["MONGODB_URI", "TURNSTILE_SECRET_KEY", "NEXT_PUBLIC_TURNSTILE_SITE_KEY", "IDEAS_IP_HASH_SECRET", "NEXTAUTH_URL"]) assert.equal(submissionsReady({ ...ready, [key]: "" }), false)
+  for (const key of ["GITHUB_ID", "GITHUB_SECRET", "IDEAS_ADMIN_GITHUB_ID", "NEXTAUTH_SECRET"]) assert.equal(submissionsReady({ ...ready, [key]: "" }), true)
 })
 
 test("the submission API saves pending ideas, fails closed, and never publishes them automatically", async () => {
@@ -185,7 +186,7 @@ test("configuration diagnostics name invalid settings without leaking their valu
   assert.deepEqual(ideaConfigurationIssues(ready), [])
   const invalid = { ...ready, IDEAS_IP_HASH_SECRET: "private-short-secret", NEXTAUTH_SECRET: "short", NEXTAUTH_URL: "not-a-url" }
   const issues = ideaConfigurationIssues(invalid)
-  assert.equal(issues.length, 3)
+  assert.equal(issues.length, 2)
   assert.equal(JSON.stringify(issues).includes("private-short-secret"), false)
   assert.equal(submissionsReady({ ...ready, NODE_ENV: "production", VERCEL: "1", NEXTAUTH_URL: "http://localhost:3000" }), false)
   assert.equal(submissionsReady({ ...ready, NEXTAUTH_URL: "https://kefka.vercel.app/ideas" }), false)

@@ -1,8 +1,8 @@
 import { getCollectionProgress } from "@/lib/apps"
 import styles from "@/styles/Home.module.css"
 
-export default function CollectionGoal({ collection }) {
-  const { label, goal, shippedCount, releasedApps, remaining } = getCollectionProgress(collection)
+export default function CollectionGoal({ collection, catalog }) {
+  const { label, goal, shippedCount, releasedApps, remaining } = getCollectionProgress(collection, catalog)
   const titleId = `${collection}-goal-title`
   return <section className={`${styles.wrap} ${styles.goal}`} aria-labelledby={titleId}>
     <div className={styles.goalHeading}>

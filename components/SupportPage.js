@@ -3,7 +3,6 @@ import Head from "next/head"
 import Link from "next/link"
 import Image from "next/image"
 import { ArrowLeft, ArrowUpRight, Bell, CreditCard, Download, Grid2X2, LockKeyhole, Plus, Search, UserRound, X } from "lucide-react"
-import { apps } from "@/lib/apps"
 import Reveal from "@/components/Reveal"
 import AppStoreLink from "@/components/AppStoreLink"
 import styles from "@/styles/Support.module.css"
@@ -17,6 +16,7 @@ const topics = [
   { id: "install", label: "Installing and setup", description: "Getting an app onto your device and ready to use.", icon: Download, color: "#d6e5cf" },
 ]
 const appColors = { boxspot: "#1b5e3f", liftcore: "#0f1a33", petcare: "#d6e5cf", spendpause: "#ffd66b", kefcull: "#a8c7fa" }
+const colorFor = app => app.colors?.background || appColors[app.slug] || "#1b5e3f"
 
 function questionTopic(question) {
   if (/account|sign.?in/i.test(question)) return "account"
@@ -27,8 +27,6 @@ function questionTopic(question) {
   return "all"
 }
 
-const questions = apps.flatMap(app => app.faq.map(item => ({ ...item, app, topic: questionTopic(item.question) })))
-const commonQuestions = questions.filter(item => /account|cancel|restore|private|reminders are/i.test(item.question))
 
 function Answer({ item }) {
   if (!Array.isArray(item.answer)) return <p>{item.answer}</p>
@@ -36,7 +34,10 @@ function Answer({ item }) {
   return <List>{item.answer.map(line => <li key={line}>{line}</li>)}</List>
 }
 
-export default function SupportPage({ app }) {
+export default function SupportPage({ app, catalog = [] }) {
+  const apps = catalog
+  const questions = apps.flatMap(app => app.faq.map(item => ({ ...item, app, topic: questionTopic(item.question) })))
+  const commonQuestions = questions.filter(item => /account|cancel|restore|private|reminders are/i.test(item.question))
   const [query, setQuery] = useState("")
   const [topic, setTopic] = useState("all")
   const [showAll, setShowAll] = useState(false)
@@ -52,7 +53,7 @@ export default function SupportPage({ app }) {
     [item.app.name, item.question, ...(Array.isArray(item.answer) ? item.answer : [item.answer])].join(" ").toLowerCase().includes(search)
   )
   const visibleQuestions = !app && topic === "all" && !search && !showAll ? commonQuestions : matchingQuestions
-  const emailUrl = `mailto:support@kefcore.com${selectedApp ? `?subject=${encodeURIComponent(`${selectedApp.name} support`)}` : ""}`
+  const emailUrl = `mailto:${selectedApp?.supportEmail || "support@kefcore.com"}${selectedApp ? `?subject=${encodeURIComponent(`${selectedApp.name} support`)}` : ""}`
 
   function searchHelp(event) {
     event.preventDefault()
@@ -76,7 +77,7 @@ export default function SupportPage({ app }) {
           </div>
           <div className={styles.chat} aria-hidden="true">
             <div className={`${styles.bubble} ${styles.left}`}>{app ? `Hi! Need a hand with ${app.name}?` : "Hi! How can we help?"}</div>
-            <div className={`${styles.bubble} ${styles.right}`}>{app ? app.faq[0].question : "My reminders aren’t appearing."}</div>
+            <div className={`${styles.bubble} ${styles.right}`}>{app ? app.faq[0]?.question || "How can I get help?" : "My reminders aren’t appearing."}</div>
             <div className={`${styles.bubble} ${styles.left}`}><span className={styles.typing}><i /><i /><i /></span></div>
           </div>
         </section>
@@ -89,7 +90,7 @@ export default function SupportPage({ app }) {
           <button type="submit" className={styles.searchButton}>Search</button>
         </form>
 
-        {!app && <nav className={styles.appLinks} aria-label="App support pages">{apps.filter(item => item.collection === "app-store").map(item => <Link key={item.slug} href={`/support/${item.slug}`}><span className={styles.appDot} style={{ background: appColors[item.slug] }} />{item.name} support<ArrowUpRight size={16} aria-hidden="true" /></Link>)}</nav>}
+        {!app && <nav className={styles.appLinks} aria-label="App support pages">{apps.filter(item => item.collection === "app-store").map(item => <Link key={item.slug} href={`/support/${item.slug}`}><span className={styles.appDot} style={{ background: colorFor(item) }} />{item.name} support<ArrowUpRight size={16} aria-hidden="true" /></Link>)}</nav>}
 
         <Reveal as="section" className={styles.picker} aria-labelledby="topics-heading">
           <p className={styles.eyebrow}>Start here</p>
@@ -107,13 +108,13 @@ export default function SupportPage({ app }) {
           <Reveal className={styles.sticky}>
             <p className={styles.eyebrow}>Quick answers</p>
             <h2 id="questions-heading">{search ? "Search results" : "Common questions"}</h2>
-            <div className={styles.topicNote}><h3>{selectedTopic.label}</h3><p>{app && topic === "all" ? `Answers to your questions about ${app.name}. Choose a topic above to narrow it down.` : selectedTopic.description}</p></div>
+            <div className={styles.topicNote}><h3>{selectedTopic.label}</h3><p>{app && topic === "all" ? app.supportAbout || `Answers to your questions about ${app.name}. Choose a topic above to narrow it down.` : selectedTopic.description}</p></div>
             {search && <p className={styles.queryNote}>Results for “{query.trim()}”</p>}
           </Reveal>
           <div id="support-answers" className={styles.answers}>
             <p className="sr-only" role="status" aria-live="polite">{visibleQuestions.length} {visibleQuestions.length === 1 ? "answer" : "answers"} found{topic !== "all" ? ` for ${selectedTopic.label}` : ""}.</p>
             {visibleQuestions.map(item => <details key={`${item.app.slug}-${item.question}`} className={styles.question}>
-              <summary><span className={styles.questionText}><span className={styles.tag}><i style={{ background: appColors[item.app.slug] }} />{item.app.name}</span><span className={styles.questionTitle}>{item.question}</span></span><span className={styles.plus}><Plus size={18} strokeWidth={2.2} aria-hidden="true" /></span></summary>
+              <summary><span className={styles.questionText}><span className={styles.tag}><i style={{ background: colorFor(item.app) }} />{item.app.name}</span><span className={styles.questionTitle}>{item.question}</span></span><span className={styles.plus}><Plus size={18} strokeWidth={2.2} aria-hidden="true" /></span></summary>
               <div className={styles.answer}><Answer item={item} />{!app && <Link href={`/support/${item.app.slug}`} className={styles.appHelp}>More {item.app.name} help <ArrowUpRight size={15} aria-hidden="true" /></Link>}</div>
             </details>)}
             {!visibleQuestions.length && <div className={styles.empty}><p>No matching answers. Try another app name or topic, or send us a note below.</p><button type="button" onClick={() => { setQuery(""); setTopic("all") }}>Clear filters <X size={16} aria-hidden="true" /></button></div>}
@@ -122,10 +123,10 @@ export default function SupportPage({ app }) {
         </section>
 
         <Reveal as="section" className={styles.contact} aria-labelledby="contact-heading">
-          <div><h2 id="contact-heading">Still need a hand?</h2><p>{app ? `Have a question or an idea for ${app.name}? Send us a short description of what’s happening. We’ll help you take the next step.` : "Send us your app name and a short description of what’s happening. We’ll help you take the next step."}</p></div>
+          <div><h2 id="contact-heading">Still need a hand?</h2><p>{app ? app.supportFooter || `Have a question or an idea for ${app.name}? Send us a short description of what’s happening. We’ll help you take the next step.` : "Send us your app name and a short description of what’s happening. We’ll help you take the next step."}</p></div>
           <div className={styles.contactActions}>
             {app ? <span className={styles.appPill}>{app.name}</span> : <label className={styles.appPicker}><span className="sr-only">App name for support</span><select value={appSlug} onChange={event => setAppSlug(event.target.value)}><option value="">App name</option>{apps.map(app => <option key={app.slug} value={app.slug}>{app.name}</option>)}</select></label>}
-            <a href={emailUrl} className={styles.mail}>support@kefcore.com</a>
+            <a href={emailUrl} className={styles.mail}>{selectedApp?.supportEmail || "support@kefcore.com"}</a>
             {!app && selectedApp && <Link href={`/support/${selectedApp.slug}`} className={styles.selectedAppHelp}>{selectedApp.name} support <ArrowUpRight size={17} aria-hidden="true" /></Link>}
             {app?.responseTime && <p className={styles.responseTime}>{app.responseTime}</p>}
           </div>

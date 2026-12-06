@@ -1,0 +1,8 @@
+{
+  "name": "@kefcore/admin",
+  "private": true,
+  "version": "1.0.0",
+  "engines": { "node": "24.x" },
+  "scripts": { "dev": "next dev -p 3001", "build": "next build", "start": "next start -p 3001" },
+  "dependencies": { "next": "15.5.29", "react": "^18", "react-dom": "^18", "next-auth": "^4.24.15", "mongodb": "^7.7.0", "zod": "^4.6.7", "@vercel/blob": "2.4.0" }
+}

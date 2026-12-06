@@ -25,18 +25,21 @@ function Answer({ item }) {
 export default function AppProductPage({ app }) {
   const screenshots = app.screenshots ?? [1, 2, 3]
   const comingSoon = app.status === "coming-soon"
-  const theme = themes[app.theme] || themes.sage
+  const theme = app.colors ? { background: app.colors.background, color: app.colors.text } : themes[app.theme] || themes.sage
+  const icon = app.iconImage?.url || app.iconPath || `/apps/${app.slug}-icon.jpg`
+  const images = screenshots.map(item => typeof item === "number" ? { url: `/apps/${app.slug}-${item}.jpg`, alt: `${app.name} App Store preview ${item}` } : item)
+  const hero = app.heroImage || images[0]
   return <CollectionLayout>
     <Head><title>{app.name} | KefCore</title><meta name="description" content={app.shortDescription} /><link rel="canonical" href={`https://www.kefcore.com/${app.slug}`} /></Head>
-    <main id="main-content" className={styles.page}>
+    <main id="main-content" className={styles.page} style={{ "--app-accent": app.colors?.accent || "#c6f24e" }}>
       <Link href={`${appCollections[app.collection]?.href || "/"}#apps`} className={styles.backLink}><ArrowLeft size={17} aria-hidden="true" />{app.collection === "windows" ? "Back to Windows apps" : "Back to the collection"}</Link>
-      <section className={styles.hero} style={{ "--app-background": theme.background, "--app-ink": theme.color }} aria-labelledby="app-heading">
-        <div className={styles.heroTop}><p className={styles.eyebrow}>{app.category} · {app.platform || "Made for iPhone"}</p><div className={styles.appName}><Image src={app.iconPath || `/apps/${app.slug}-icon.jpg`} width={52} height={52} alt="" priority /><span>{app.name}</span></div></div>
+      <section className={styles.hero} style={{ "--app-background": theme.background, "--app-ink": theme.color, "--app-accent": app.colors?.accent || "#c6f24e" }} aria-labelledby="app-heading">
+        <div className={styles.heroTop}><p className={styles.eyebrow}>{app.category} · {app.platform || "Made for iPhone"}</p><div className={styles.appName}><Image src={icon} width={52} height={52} alt={app.iconImage?.alt || ""} priority /><span>{app.name}</span></div></div>
         <div className={styles.heroGrid}>
           <Reveal className={styles.heroCopy}><h1 id="app-heading">{app.headline}</h1><p className={styles.description}>{app.shortDescription}</p><div className={styles.actions}><AppStoreLink app={app} className={styles.downloadButton} /><Link href={`/support/${app.slug}`} className={styles.textLink}>Get support <ArrowUpRight size={18} aria-hidden="true" /></Link></div>{(app.productNote || !comingSoon) && <p className={styles.heroNote}><ShieldCheck size={17} aria-hidden="true" />{app.productNote || "No account needed. Your data stays on your device."}</p>}</Reveal>
           <Reveal className={styles.visual} delay={100}>
             <p className={styles.artLabel}>{app.name} / A closer look</p>
-            {app.artworkType === "kefcull" ? <div className={styles.desktopArt}><Image src={app.iconPath} alt="KefCull geometric green aperture icon" width={200} height={200} priority /><h2>A clearer collection.<br /><span>Entirely yours.</span></h2><div className={styles.workflow}>{[[FolderOpen, "Organize"], [ArrowLeftRight, "Review"], [Download, "Export"]].map(([Icon, label]) => <span key={label}><Icon size={20} aria-hidden="true" />{label}</span>)}</div><p>{app.platform} · v{app.version}</p></div> : <Image className={styles.heroScreenshot} src={`/apps/${app.slug}-1.jpg`} alt={`${app.name} App Store artwork showing its interface and features`} width={416} height={900} priority sizes="(max-width: 600px) 220px, (max-width: 900px) 260px, 280px" />}
+            {app.artworkType === "kefcull" ? <div className={styles.desktopArt}><Image src={icon} alt={app.iconImage?.alt || `${app.name} icon`} width={200} height={200} priority /><h2>A clearer collection.<br /><span>Entirely yours.</span></h2><div className={styles.workflow}>{[[FolderOpen, "Organize"], [ArrowLeftRight, "Review"], [Download, "Export"]].map(([Icon, label]) => <span key={label}><Icon size={20} aria-hidden="true" />{label}</span>)}</div><p>{app.platform} · v{app.version}</p></div> : hero ? <Image className={styles.heroScreenshot} src={hero.url} alt={hero.alt} width={416} height={900} priority sizes="(max-width: 600px) 220px, (max-width: 900px) 260px, 280px" /> : <p>Add artwork to preview this app.</p>}
             <p className={styles.artFootnote}>Thoughtfully made for everyday life.</p>
           </Reveal>
         </div>
@@ -46,7 +49,7 @@ export default function AppProductPage({ app }) {
 
       {app.productSections?.length > 0 && <div className={styles.storyGrid}>{app.productSections.map(section => <Reveal as="section" id={section.id} className={styles.story} key={section.id}><p className={styles.eyebrow}>{section.eyebrow}</p><h2>{section.title}</h2><p>{section.text}</p><ul className={styles.featureList}>{section.points.map(point => <li key={point}><Check size={17} aria-hidden="true" />{point}</li>)}</ul></Reveal>)}</div>}
 
-      {screenshots.length > 0 && <Reveal as="section" className={styles.screenshots} aria-labelledby="screenshots-heading"><div className={styles.sectionHeading}><div><p className={styles.eyebrow}>Inside {app.name}</p><h2 id="screenshots-heading">A closer look<br />at the details.</h2></div><p>Your app, in action.</p></div><div className={styles.screenshotGrid}>{screenshots.map(number => <figure key={number}><Image src={`/apps/${app.slug}-${number}.jpg`} alt={`${app.name} App Store preview ${number}`} width={416} height={900} sizes="(max-width: 600px) 70vw, (max-width: 900px) 28vw, 300px" /><figcaption>{String(number).padStart(2, "0")} / {app.name}</figcaption></figure>)}</div></Reveal>}
+      {images.length > 0 && <Reveal as="section" className={styles.screenshots} aria-labelledby="screenshots-heading"><div className={styles.sectionHeading}><div><p className={styles.eyebrow}>Inside {app.name}</p><h2 id="screenshots-heading">A closer look<br />at the details.</h2></div><p>Your app, in action.</p></div><div className={styles.screenshotGrid}>{images.map((image, index) => <figure key={image.url + index}><Image src={image.url} alt={image.alt} width={416} height={900} sizes="(max-width: 600px) 70vw, (max-width: 900px) 28vw, 300px" /><figcaption>{String(index + 1).padStart(2, "0")} / {app.name}</figcaption></figure>)}</div></Reveal>}
 
       <section className={styles.details}>
         <Reveal className={styles.detailCard}>{app.proFeatures?.length > 0 ? <><p className={styles.eyebrow}>Go a little further</p><h2>{app.name} Pro</h2><p>Expanded tools for more insight and customization. Explore the available in-app upgrades in {app.name}.</p><ul className={styles.featureList}>{app.proFeatures.map(feature => <li key={feature}><Check size={17} aria-hidden="true" />{feature}</li>)}</ul></> : <><p className={styles.eyebrow}>{app.detailEyebrow || "On your terms"}</p><h2>{app.detailHeading || "Your wishlist, with room to think."}</h2>{(app.detailHeading ? app.descriptionParagraphs : app.descriptionParagraphs?.slice(1))?.map(text => <p key={text}>{text}</p>)}</>}</Reveal>
