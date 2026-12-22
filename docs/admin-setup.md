@@ -13,17 +13,17 @@ The owner app is in `apps/admin`, independently deployed at `admin.kefcore.com`.
 7. Run `npm run seed:content` from the repository root with the intended database configured in its environment. This explicitly imports the five current apps and current homepage/portfolio content. It uses insert-only upserts and is safe to repeat: edited records are never overwritten. Back up the database before any production migration. Public content pages require this initialization and return 503 if it has not run; do the migration before deploying the new public reader.
 8. Run `npm run dev` and `npm run dev:admin` in separate terminals. Open `http://127.0.0.1:3001/login`.
 
-Use the same hostname consistently (`127.0.0.1` or `localhost`). Admin and website cookies are host-only in production. For local servers sharing a hostname, use different auth secrets to isolate sessions.
+Sign-in only works on the hostname in `NEXTAUTH_URL`. The admin login redirects between `localhost` and `127.0.0.1` automatically when the port matches. Admin and website cookies are host-only in production. For local servers sharing a hostname, use different auth secrets to isolate sessions.
 
 ## Editing and publishing
 
 - Ideas: search the paginated inbox, inspect full submissions, publish, reject/unpublish, return to pending, or confirm permanent deletion.
-- Apps: edit iPhone or Windows app details, ordering, theme colors, icon, hero artwork, screenshots, features, product sections, support copy, FAQs, and legal links. Save draft first, then preview and publish. App URLs are unique and cannot change after first publication. Reserved website paths cannot be used.
+- Apps: edit iPhone or Windows app details, ordering, theme colors, icon, hero artwork, screenshots, features, product sections, support copy, FAQs, and legal links. **Preview** and **Publish** save the draft first; **Save for later** only saves it. App URLs are unique and cannot change after first publication. Reserved website paths cannot be used.
 - Homepage: edit text, links, trust statements, principles, and ordered featured-app selections. Only published iPhone apps with store links appear in the featured section.
 - Portfolio: edit profile/contact text, skills, crafts, and ordered project cards with optional images. Published apps appear automatically in selected work.
 - Preview uses the actual website templates inside an authenticated, uncached admin route. Existing public assets are proxied from `PUBLIC_SITE_URL`. Images uploaded through the admin are loaded directly from Blob.
 - Draft and published snapshots are stored separately. Saving checks the revision and rejects stale updates. Publish validates required artwork, FAQs, and release links. Unpublish keeps drafts and artwork. Homepage and portfolio cannot be unpublished.
-- Open an unpublished app in Apps and choose **Delete draft** to permanently remove it after confirmation. Published apps must be unpublished first. Deletion checks the saved revision, removes the app from the admin list, and keeps uploaded images so shared artwork remains available.
+- Open an unpublished app in Apps and choose **Delete this app** to permanently remove it after confirmation. Published apps must be unpublished first. Deletion checks the saved revision, removes the app from the admin list, and keeps uploaded images so shared artwork remains available.
 - Published changes are read on each server request. Existing product/support URLs are preserved and new app URLs require no code deployment. No fallback to outdated source data occurs during database outages.
 - The editor warns before leaving unsaved changes. All uploads are retained in this version, including replaced and unreferenced files, to avoid breaking published content. Blob cleanup and publication history are not implemented.
 

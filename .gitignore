@@ -13,6 +13,7 @@ node_modules/
 /.next/
 /.next-production-check/
 apps/admin/.next/
+apps/admin/.next-production-check/
 apps/admin/.vercel/
 test-results/
 playwright-report/

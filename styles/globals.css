@@ -3,25 +3,43 @@
 @tailwind utilities;
 
 :root {
-  --paper: #f5f3ed;
-  --ink: #252b22;
-  --muted: #62665b;
-  --olive: #43523c;
-  --line: #dcded2;
+  --sky: #cfe2ec;
+  --ink: #14261d;
+  --bottle: #123a2b;
+  --sun: #ffb62e;
+  --tomato: #ef4a23;
+  --cobalt: #2f55d4;
+  --pink: #f6b3c4;
+  --leaf: #2a9a52;
+  --gutter: clamp(20px, 3.2vw, 64px);
+  --paper: var(--sky);
+  --muted: #3c5247;
+  --olive: var(--cobalt);
+  --line: #a9c3d0;
   --motion-fast: 180ms;
   --motion-normal: 350ms;
   --motion-slow: 650ms;
   --motion-ease: cubic-bezier(.22, 1, .36, 1);
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 100px; }
+html { scroll-padding-top: 76px; }
 body { margin: 0; background: var(--paper); color: var(--ink); -webkit-font-smoothing: antialiased; }
-.site-root { min-height: 100vh; font-family: var(--font-geist), Arial, sans-serif; }
+.site-root { min-height: 100vh; font-family: var(--font-home-body), system-ui, sans-serif; }
 a { -webkit-tap-highlight-color: transparent; }
 a, button { touch-action: manipulation; }
 button, input { font: inherit; }
-::selection { background: #d6dfc0; color: var(--ink); }
-:focus-visible { outline: 3px solid #7e965b; outline-offset: 5px; border-radius: 4px; }
+::selection { background: var(--sun); color: var(--ink); }
+:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 4px; }
+html:has([data-nav="light"]) { --nav-ink: #fff; }
+[tabindex="-1"]:focus { outline: none; }
+.stretch { font-variation-settings: "wdth" var(--w, 100); }
+a.btn.btn, button.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; padding: 12px 22px; border: 0; border-radius: 16px; background: var(--ink); color: #fff; font-size: 17px; font-weight: 600; line-height: 1.25; cursor: pointer; transition: transform .4s cubic-bezier(.3, 1.8, .5, 1), background .2s; }
+a.btn.btn-quiet { background: #fff; color: var(--ink); }
+a.btn.btn-scene { background: var(--scene-accent); color: var(--scene-accent-ink); }
+.line-link { padding: 0; border: 0; background: none; font-weight: 600; text-decoration: underline !important; text-decoration-thickness: 2px !important; text-underline-offset: 5px; cursor: pointer; transition: text-underline-offset .2s; }
+.line-link:hover { text-underline-offset: 8px; }
+@media (hover: hover) { a.btn.btn:hover { transform: rotate(-2.5deg) scale(1.04); } }
+@media (prefers-reduced-motion: reduce) { a.btn.btn, .line-link { transition: none; } a.btn.btn:hover { transform: none; } }
 .shell { width: min(1200px, calc(100% - 96px)); margin-inline: auto; }
 .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .13em; text-transform: uppercase; line-height: 1.8; }
 h1, h2, h3, h4, p { margin: 0; }

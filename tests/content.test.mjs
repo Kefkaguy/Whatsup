@@ -5,7 +5,7 @@ import { MongoClient } from "mongodb"
 import { appSchema, safeLink, publicationIssues } from "../lib/content/schema.mjs"
 import { seedRecords } from "../lib/content/seeds.mjs"
 import { initializeContent, saveContent, publishContent, publishedContent, deleteAppDraft } from "../lib/content/store.mjs"
-import { adminIdentityAllowed, adminSessionAllowed, adminSameOrigin, ownerAdapter, limitEmailRequest } from "../lib/content/admin-auth.mjs"
+import { adminIdentityAllowed, adminSessionAllowed, adminSameOrigin, ownerAdapter, limitEmailRequest, localAdminUrl } from "../lib/content/admin-auth.mjs"
 import { listIdeas, moderateIdea } from "../lib/content/moderation.mjs"
 import { sameOrigin, submissionsReady } from "../lib/ideas-server.mjs"
 import { adminAppUrl } from "../lib/content/cutover.mjs"
@@ -165,4 +165,15 @@ test("cutover is opt-in and only accepts a canonical admin origin", () => {
   assert.equal(adminAppUrl({}), null)
   assert.equal(adminAppUrl({ ADMIN_APP_URL: "https://admin.kefcore.com", NODE_ENV: "production" }), "https://admin.kefcore.com")
   for (const value of ["javascript:alert(1)", "https://user:password@admin.kefcore.com", "https://admin.kefcore.com/ideas", "http://admin.kefcore.com"]) assert.equal(adminAppUrl({ ADMIN_APP_URL: value, NODE_ENV: "production" }), null)
+})
+
+test("the admin sends the other local name to the configured address and never redirects elsewhere", () => {
+  const local = { NEXTAUTH_URL: "http://127.0.0.1:3001" }
+  assert.equal(localAdminUrl("localhost:3001", "/login?error=AccessDenied", local), "http://127.0.0.1:3001/login?error=AccessDenied")
+  assert.equal(localAdminUrl("127.0.0.1:3001", "/login", local), null)
+  assert.equal(localAdminUrl("localhost:3002", "/login", local), null)
+  assert.equal(localAdminUrl("example.com:3001", "/login", local), null)
+  assert.equal(localAdminUrl("localhost:3001", "//example.com", local), "http://127.0.0.1:3001/")
+  assert.equal(localAdminUrl("localhost:3001", "/login", { NEXTAUTH_URL: "https://admin.kefcore.com" }), null)
+  assert.equal(localAdminUrl(undefined, "/login", local), null)
 })

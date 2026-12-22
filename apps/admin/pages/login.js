@@ -1,14 +1,26 @@
 import Head from "next/head"
 import { useState } from "react"
+import { getServerSession } from "next-auth/next"
 import { signIn } from "next-auth/react"
 import { useRouter } from "next/router"
-import { adminConfiguration } from "@/lib/content/admin-auth.mjs"
+import { adminConfiguration, adminSessionAllowed, localAdminUrl } from "@/lib/content/admin-auth.mjs"
+import { authOptions } from "../lib/auth"
 
-export function getServerSideProps({ res }) {
+export async function getServerSideProps({ req, res, resolvedUrl }) {
   res.setHeader("Cache-Control", "private, no-store")
+  const address = localAdminUrl(req.headers.host, resolvedUrl)
+  if (address) return { redirect: { destination: address, permanent: false } }
   const configuration = adminConfiguration()
-  return { props: { configured: configuration.database && configuration.secret && configuration.origin, emailReady: configuration.email, githubReady: configuration.github } }
+  const configured = configuration.database && configuration.secret && configuration.origin
+  if (configured && adminSessionAllowed(await getServerSession(req, res, authOptions))) return { redirect: { destination: "/", permanent: false } }
+  return { props: { configured, emailReady: configuration.email, githubReady: configuration.github } }
 }
+
+const errors = {
+  Verification: "That link has expired or was already used. Ask for a new one.",
+  AccessDenied: "That account isn’t the owner account. Sign in to GitHub with the right account, or use your email.",
+}
+
 export default function Login({ configured, emailReady, githubReady }) {
   const [email, setEmail] = useState("")
   const [busy, setBusy] = useState(false)
@@ -18,9 +30,21 @@ export default function Login({ configured, emailReady, githubReady }) {
     event.preventDefault(); setBusy(true); setError("")
     try {
       const result = await signIn("email", { email, callbackUrl: "/", redirect: false })
-      if (!result?.ok || result.error) throw new Error("Couldn’t send a sign-in link. Check your owner address or try again later.")
+      if (!result?.ok || result.error) throw new Error("Couldn’t send the link. Check the address, or wait 15 minutes if you’ve asked for several.")
       await router.push("/login?sent=1")
     } catch (failure) { setError(failure.message) } finally { setBusy(false) }
   }
-  return <div className="admin-login"><Head><title>Sign in | KefCore Admin</title><meta name="robots" content="noindex,nofollow" /></Head><div className="login-story"><a className="admin-brand" href="https://www.kefcore.com"><span>K</span>KefCore</a><div><p>Your studio, behind the scenes.</p><h1>A little space<br />to make<br />things happen.</h1><p>Review ideas. Shape your apps.<br />Keep your corner of the web up to date.</p></div><small>KefCore owner workspace</small></div><main className="login-form"><div><span className="status-pill">Private workspace</span><h2>Welcome back.</h2><p>Sign in with your owner email or GitHub account.</p>{!configured && <p role="alert" className="admin-error">Owner access needs configuration. Follow the admin setup guide to connect the database, secret, and admin URL.</p>}{router.query.sent ? <div role="status" className="admin-notice"><strong>Check your inbox.</strong><p>Your sign-in link expires in 15 minutes. You can close this tab after opening it.</p><button onClick={() => router.replace("/login")}>Use another sign-in method</button></div> : <><form onSubmit={send}><label>Email address<input type="email" autoComplete="email" required value={email} onChange={event => setEmail(event.target.value)} placeholder="Your owner email" /></label><button className="primary" disabled={busy || !configured || !emailReady}>{busy ? "Sending…" : "Email me a sign-in link"}</button></form><div className="login-divider">or</div><button className="github-button" disabled={busy || !configured || !githubReady} onClick={() => signIn("github", { callbackUrl: "/" })}>Continue with GitHub</button></>}{(error || router.query.error) && <p className="admin-error" role="alert">{error || (router.query.error === "Verification" ? "This link has expired or was already used. Request a new link." : "Sign-in failed. Use your configured owner account or request a new link.")}</p>}<p className="field-help">Only your configured owner identities have access.</p></div></main></div>
+  const problem = error || (router.query.error && (errors[router.query.error] || "Sign-in didn’t work. Please try again."))
+  return <div className="admin-login"><Head><title>Sign in | KefCore Admin</title><meta name="robots" content="noindex,nofollow" /></Head>
+    <main>
+      <h1>KefCore Admin</h1>
+      {!configured && <p role="alert" className="admin-error">The admin isn’t set up yet. Follow docs/admin-setup.md to add the database, secret and address.</p>}
+      {problem && <p className="admin-error" role="alert">{problem}</p>}
+      {router.query.sent ? <div role="status"><h2>Check your email</h2><p>Open the link we sent you. It works once and expires in 15 minutes.</p><button className="secondary" onClick={() => router.replace("/login")}>Back to sign in</button></div> : <>
+        <button className="primary" disabled={busy || !configured || !githubReady} onClick={() => { setBusy(true); signIn("github", { callbackUrl: "/" }).catch(() => { setBusy(false); setError("Couldn’t reach GitHub sign-in. Please try again.") }) }}>Sign in with GitHub</button>
+        <p className="login-divider">or get a sign-in link by email</p>
+        <form onSubmit={send}><label>Email<input type="email" autoComplete="email" required value={email} onChange={event => setEmail(event.target.value)} /></label><button className="secondary" disabled={busy || !configured || !emailReady}>{busy ? "One moment…" : "Email me a link"}</button></form>
+      </>}
+    </main>
+  </div>
 }

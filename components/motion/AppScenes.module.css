@@ -1,0 +1,31 @@
+/* Groups dissolve so every sticky panel shares one tall parent and can cover the last. */
+.group { display: contents; }
+.mark { height: 0; }
+.scene { background: var(--scene); color: var(--scene-ink); overflow: clip; }
+.inner { padding: 40px var(--gutter) 56px; }
+.name { font-family: var(--font-home-display), sans-serif; font-weight: 800; font-size: min(calc((100vw - 2 * var(--gutter)) / (var(--em) * 1.015)), 26svh); line-height: 1; letter-spacing: 0; white-space: nowrap; margin-left: -.03em; }
+.body { display: grid; gap: 40px; margin-top: 24px; }
+.copy { display: flex; flex-direction: column; align-items: flex-start; }
+.meta { display: flex; align-items: center; gap: 14px; font-size: 15px; font-weight: 600; line-height: 1.35; }
+.meta img { width: 56px; height: 56px; border-radius: 27%; }
+.headline { font-size: clamp(28px, 2.9vw, 46px); line-height: 1.08; font-weight: 700; letter-spacing: -.025em; margin-top: 24px; max-width: 15ch; text-wrap: balance; }
+.description { font-size: 17px; line-height: 1.5; margin-top: 16px; max-width: 42ch; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; margin-top: 28px; }
+.posters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 1.2vw, 20px); }
+.poster { will-change: transform; border-radius: clamp(10px, 1.5vw, 24px); overflow: hidden; }
+.poster img { display: block; width: 100%; height: auto; aspect-ratio: 416 / 900; object-fit: cover; }
+.emblem { justify-self: center; align-self: center; width: min(60vw, 46svh); }
+.emblem img { width: 100%; height: auto; border-radius: 27%; }
+
+@media (min-width: 901px) {
+  .body { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: clamp(32px, 5vw, 96px); }
+}
+@media (min-width: 901px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
+  .scene { position: sticky; top: 0; height: 100svh; margin-bottom: 60svh; }
+  .last { margin-bottom: 0; }
+  .inner { height: 100%; display: flex; flex-direction: column; padding: 28px var(--gutter) 0; will-change: transform; }
+  .body { flex: 1; min-height: 0; }
+  .copy { justify-content: center; padding-bottom: 48px; }
+  /* Posters stand on the panel's lower edge and run off it. */
+  .posters { align-self: start; }
+}

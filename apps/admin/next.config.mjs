@@ -4,6 +4,8 @@ import { fileURLToPath } from "node:url"
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 export default {
   reactStrictMode: true,
+  // Lets production checks run without touching the dev server's cache.
+  distDir: process.env.ADMIN_BUILD_DIR || ".next",
   experimental: { externalDir: true },
   outputFileTracingRoot: root,
   images: { remotePatterns: [{ protocol: "https", hostname: "*.public.blob.vercel-storage.com" }] },

@@ -1,20 +1,19 @@
 import Link from "next/link"
-import { ArrowUpRight } from "lucide-react"
-import Brand from "@/components/Brand"
+import Stretch from "@/components/motion/Stretch"
+import styles from "./Footer.module.css"
+
+const groups = [
+  [["iPhone apps", "/"], ["Windows apps", "/windows"], ["App ideas", "/ideas"], ["Portfolio", "/portfolio"], ["Support", "/support"]],
+  [["Privacy", "/privacy"], ["Terms", "/terms"], ["EULA", "/eula"], ["Data deletion", "/data-deletion"]],
+]
 
 export default function Footer() {
-  return (
-    <footer className="site-footer shell">
-      <div className="footer-top">
-        <Brand />
-        <p>Thoughtful apps. A simpler everyday.</p>
-        <a href="mailto:hello@kefcore.com" className="text-link">Say hello <ArrowUpRight size={17} /></a>
-      </div>
-      <div className="footer-bottom">
-        <span>&copy; 2026 KefCore</span>
-        <div><Link href="/#apps">iPhone apps</Link><Link href="/windows">Windows apps</Link><Link href="/ideas">App ideas</Link><Link href="/portfolio">Portfolio</Link><Link href="/support">Support</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/eula">EULA</Link><Link href="/data-deletion">Data deletion</Link></div>
-        <span>Made with care.</span>
-      </div>
-    </footer>
-  )
+  return <footer className={styles.footer}>
+    <div className={styles.top}>
+      <a href="mailto:hello@kefcore.com" className={styles.mail}>hello@kefcore.com</a>
+      <nav aria-label="Footer navigation">{groups.map((links, index) => <ul key={index}>{links.map(([label, href]) => <li key={href}><Link href={href}>{label}</Link></li>)}</ul>)}</nav>
+    </div>
+    <Stretch as="p" from={50} to={150} start="top 100%" end="bottom 100%" className={styles.wordmark} aria-hidden="true">KefCore</Stretch>
+    <p className={styles.legal}>© 2026 KefCore. Made with care.</p>
+  </footer>
 }

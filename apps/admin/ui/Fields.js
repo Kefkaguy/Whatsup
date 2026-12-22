@@ -2,10 +2,22 @@ import { createContext, useContext, useId, useState } from "react"
 import { upload } from "@vercel/blob/client"
 export const UploadActivity = createContext(() => {})
 
-export const labelFor = key => ({ appName: "Full app name", slug: "Page address", order: "Display order", storeUrl: "App Store URL", downloadUrl: "Windows download URL", iconImage: "App icon", heroImage: "Hero image", faq: "Frequently asked questions", featuredSlugs: "Featured apps", privacyPath: "Privacy page URL", iconPath: "Existing icon path", releasedAt: "Release date", href: "Link", alt: "Image description", url: "Image URL" }[key] || key.replace(/([A-Z])/g, " $1").replace(/^./, value => value.toUpperCase()))
+const labels = {
+  name: "Name", appName: "Full name in the App Store", slug: "Web address", collection: "Made for", category: "Category", status: "Is it out yet?", releasedAt: "Release date", platform: "Works on", version: "Version", storeUrl: "App Store link", downloadUrl: "Download link", order: "Position in the list (0 is first)",
+  headline: "Headline", summary: "One-line summary", shortDescription: "Description", productNote: "Small note under the buttons", detailEyebrow: "Small label above the extra section", detailHeading: "Extra section heading", downloadHeading: "Bottom section heading", downloadDescription: "Bottom section text",
+  supportEmail: "Support email", developer: "Developer name", responseTime: "How fast you reply", supportSubtitle: "Support page subtitle", supportIntro: "Support page intro", supportAbout: "About the app", supportFooter: "Closing message", privacyPath: "Privacy page link",
+  iconImage: "App icon", heroImage: "Main image (optional)", screenshots: "Screenshots", Screenshot: "Image", theme: "Colour", artworkType: "Artwork style", features: "Features", proFeatures: "Pro features", descriptionParagraphs: "Extra paragraphs", productSections: "Extra sections",
+  faq: "Questions and answers", ordered: "Show the answer as numbered steps", legalLinks: "Legal links", featuredSlugs: "Featured apps", trust: "Short selling points", principles: "Principles",
+  title: "Title", description: "Description", eyebrow: "Small label above the title", intro: "Intro text", primaryLabel: "Main button text", primaryHref: "Main button link", secondaryLabel: "Second button text", secondaryHref: "Second button link", featuredTitle: "Featured apps heading", featuredIntro: "Featured apps text", approachTitle: "Big statement", ideaTitle: "Ideas box heading", ideaText: "Ideas box text", supportTitle: "Support box heading", supportText: "Support box text",
+  workIntro: "Text beside your work", aboutTitle: "About heading", githubUrl: "GitHub link", contactTitle: "Contact heading", stack: "Skills", crafts: "What you do", projects: "Projects", webProjects: "Website experiments",
+  id: "Short id (lowercase, no spaces)", points: "Bullet points", tools: "Tools", href: "Link", alt: "Describe the image", url: "Image link", text: "Text", type: "Type",
+}
+export const labelFor = key => labels[key] || key.replace(/([A-Z])/g, " $1").replace(/^./, value => value.toUpperCase())
+const itemNames = { faq: "question", screenshots: "screenshot", productSections: "section", legalLinks: "link", featuredSlugs: "app", principles: "principle", stack: "skill group", crafts: "item", projects: "project", webProjects: "website" }
 
 const choices = { collection: ["app-store", "windows"], status: ["coming-soon", "released"], theme: ["forest", "blue", "sage", "pause", "cull", "custom"], artworkType: ["standard", "kefcull"] }
-const choiceLabel = value => ({ "app-store": "iPhone / App Store", "coming-soon": "Coming soon", kefcull: "KefCull desktop artwork" }[value] || labelFor(value))
+const choiceNames = { "app-store": "iPhone", windows: "Windows", "coming-soon": "Not yet, coming soon", released: "Yes, it’s out", forest: "Violet", blue: "Mint", sage: "Pink", pause: "Blue", cull: "Soft green", custom: "Pick my own", standard: "Screenshots", kefcull: "Icon only" }
+const choiceLabel = value => choiceNames[value] || labelFor(value)
 const longText = /description|intro|text|answer|headline|paragraph|subtitle|about|footer|summary|note/i
 export function TextField({ name, value, onChange, disabled }) {
   const id = useId()
@@ -16,7 +28,7 @@ export function TextField({ name, value, onChange, disabled }) {
 export function StringList({ name, value = [], onChange, disabled }) {
   const id = useId()
   // Keep the text as entered while typing; trimming happens on the server.
-  return <label className="admin-field" htmlFor={id}>{labelFor(name)}<textarea id={id} rows={Math.min(8, Math.max(3, value.length + 1))} value={value.join("\n")} onChange={event => onChange(event.target.value.split("\n"))} disabled={disabled} /><small className="field-help">One item per line. Remove empty lines before saving.</small></label>
+  return <label className="admin-field" htmlFor={id}>{labelFor(name)}<textarea id={id} rows={Math.min(8, Math.max(3, value.length + 1))} value={value.join("\n")} onChange={event => onChange(event.target.value.split("\n"))} disabled={disabled} /><small className="field-help">One per line.</small></label>
 }
 
 export function ImageField({ name, value, onChange, disabled }) {
@@ -28,21 +40,31 @@ export function ImageField({ name, value, onChange, disabled }) {
     const file = event.target.files?.[0]
     if (!file) return
     setError("")
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 10 * 1024 * 1024) { setError("Choose a JPEG, PNG, or WebP image up to 10 MB."); return }
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 10 * 1024 * 1024) { setError("Choose a JPG, PNG or WebP image under 10 MB."); return }
     setBusy(true)
     setUploadCount(count => count + 1)
     try {
       const extension = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }[file.type]
       const result = await upload(`media/${crypto.randomUUID()}.${extension}`, file, { access: "public", handleUploadUrl: "/api/media" })
       onChange({ url: result.url, alt: value?.alt || "" })
-    } catch { setError("Upload failed. Check image storage configuration and try again.") } finally { setBusy(false); setUploadCount(count => Math.max(0, count - 1)); event.target.value = "" }
+    } catch { setError("The upload failed. Please try again.") } finally { setBusy(false); setUploadCount(count => Math.max(0, count - 1)); event.target.value = "" }
   }
-  return <div className="media-field"><div className="media-thumbnail">{value?.url ? <img src={value.url} alt={value.alt || "Selected artwork"} /> : <span>No image</span>}</div><div><label htmlFor={id}>{labelFor(name)}<input id={id} type="file" accept="image/jpeg,image/png,image/webp" disabled={busy || disabled} onChange={select} /></label><small className="field-help">{busy ? "Uploading…" : "JPEG, PNG, or WebP · Up to 10 MB. Uploaded files are public."}</small>{value && <><TextField name="alt" value={value.alt} onChange={alt => onChange({ ...value, alt })} disabled={disabled || busy} /><button type="button" className="quiet danger-text" disabled={disabled || busy} onClick={() => onChange(undefined)}>Remove image</button></>}{error && <p role="alert" className="admin-error">{error}</p>}</div></div>
+  return <div className="media-field"><div className="media-thumbnail">{value?.url ? <img src={value.url} alt={value.alt || "Selected artwork"} /> : <span>No image</span>}</div><div><label htmlFor={id}>{labelFor(name)}<input id={id} type="file" accept="image/jpeg,image/png,image/webp" disabled={busy || disabled} onChange={select} /></label><small className="field-help">{busy ? "Uploading…" : "JPG, PNG or WebP, up to 10 MB. Anyone with the link can see uploads."}</small>{value && <><TextField name="alt" value={value.alt} onChange={alt => onChange({ ...value, alt })} disabled={disabled || busy} /><button type="button" className="quiet danger-text" disabled={disabled || busy} onClick={() => onChange(undefined)}>Remove image</button></>}{error && <p role="alert" className="admin-error">{error}</p>}</div></div>
 }
 
 export function Repeater({ name, value = [], onChange, template, render, disabled }) {
-  function move(index, direction) { const items = [...value]; [items[index], items[index + direction]] = [items[index + direction], items[index]]; onChange(items) }
-  return <div className="repeater"><h3>{labelFor(name)}</h3>{value.map((item, index) => <fieldset key={index} className="repeat-item" disabled={disabled}><legend>{labelFor(name)} {index + 1}</legend><div className="repeat-actions"><button type="button" className="quiet" aria-label={`Move item ${index + 1} up`} disabled={disabled || index === 0} onClick={() => move(index, -1)}>Move up</button><button type="button" className="quiet" aria-label={`Move item ${index + 1} down`} disabled={disabled || index === value.length - 1} onClick={() => move(index, 1)}>Move down</button><button type="button" className="quiet danger-text" onClick={() => onChange(value.filter((_, i) => i !== index))}>Remove</button></div>{render(item, next => onChange(value.map((old, i) => i === index ? next : old)), index)}</fieldset>)}<button type="button" className="secondary" disabled={disabled} onClick={() => onChange([...value, structuredClone(template)])}>Add {name === "faq" ? "question" : "item"}</button></div>
+  const [opened, setOpened] = useState(null)
+  const noun = itemNames[name] || "item"
+  function move(index, direction) { const items = [...value]; [items[index], items[index + direction]] = [items[index + direction], items[index]]; setOpened(null); onChange(items) }
+  function remove(index) { setOpened(null); onChange(value.filter((_, i) => i !== index)) }
+  return <div className="repeater"><h3>{labelFor(name)}</h3>{value.map((item, index) => {
+    const title = (typeof item === "string" ? item : item?.title || item?.question || item?.label || item?.alt) || `${noun[0].toUpperCase()}${noun.slice(1)} ${index + 1}`
+    const open = opened === index
+    return <div key={index} className="repeat-item">
+      <button type="button" className="repeat-toggle" aria-expanded={open} onClick={() => setOpened(open ? null : index)}><span>{title}</span><span>{open ? "Close" : "Edit"}</span></button>
+      {open && <fieldset disabled={disabled} aria-label={title}>{render(item, next => onChange(value.map((old, i) => i === index ? next : old)), index)}<div className="actions"><button type="button" className="secondary" disabled={index === 0} onClick={() => move(index, -1)}>Move up</button><button type="button" className="secondary" disabled={index === value.length - 1} onClick={() => move(index, 1)}>Move down</button><button type="button" className="quiet danger-text" onClick={() => remove(index)}>Remove</button></div></fieldset>}
+    </div>
+  })}<button type="button" className="secondary" disabled={disabled} onClick={() => { onChange([...value, structuredClone(template)]); setOpened(value.length) }}>Add {noun}</button></div>
 }
 
 export function ObjectFields({ value, onChange, disabled }) {
