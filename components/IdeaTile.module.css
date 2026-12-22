@@ -1,0 +1,5 @@
+.tile { --leaf-soft: #8fd39f; display: flex; flex-direction: column; min-width: 0; min-height: 300px; padding: 30px 30px 26px; border-radius: 52px; }
+.tile .title { font-family: var(--font-home-display), sans-serif; font-weight: 800; font-size: clamp(30px, 2.6vw, 42px); line-height: 1; letter-spacing: -.01em; font-variation-settings: "wdth" 72; overflow-wrap: anywhere; text-wrap: balance; }
+.text { margin: 16px 0 24px; font-size: 17px; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
+.meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; margin-top: auto; font-size: 15px; font-weight: 600; }
+@media (max-width: 600px) { .tile { padding: 26px 24px 22px; border-radius: 40px; min-height: 240px; } }
