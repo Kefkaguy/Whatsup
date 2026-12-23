@@ -14,6 +14,9 @@
 .posters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 1.2vw, 20px); }
 .poster { will-change: transform; border-radius: clamp(10px, 1.5vw, 24px); overflow: hidden; }
 .poster img { display: block; width: 100%; height: auto; aspect-ratio: 416 / 900; object-fit: cover; }
+.windows { --step: 7%; display: grid; align-self: center; padding: calc(var(--step) * 1.6) 0 0; }
+.window { grid-area: 1 / 1; width: 86%; margin-left: calc((var(--count) - 1 - var(--back)) * var(--step)); translate: 0 calc(var(--back) * -8%); will-change: transform; border-radius: clamp(8px, .9vw, 16px); overflow: hidden; }
+.window img { display: block; width: 100%; height: auto; }
 .emblem { justify-self: center; align-self: center; width: min(60vw, 46svh); }
 .emblem img { width: 100%; height: auto; border-radius: 27%; }
 

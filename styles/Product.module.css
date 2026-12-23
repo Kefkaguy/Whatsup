@@ -32,6 +32,10 @@
 .screenshotGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 2vw, 32px); }
 .screenshotGrid img { display: block; width: 100%; height: auto; border-radius: clamp(14px, 2vw, 32px); }
 
+.desktopShots { grid-template-columns: 1fr 1fr; }
+.desktopShots img { border-radius: clamp(8px, 1vw, 18px); }
+.desktopShots img:first-child { grid-column: 1 / -1; }
+
 .details { display: grid; grid-template-columns: 1fr 1fr; background: #fff; }
 .detailCard, .faq { padding: clamp(56px, 7vw, 120px) var(--gutter); }
 .detailCard { background: var(--pink); }
@@ -62,5 +66,6 @@
 @media (max-width: 700px) {
   .screenshotGrid { grid-template-columns: 1fr; gap: 24px; justify-items: center; }
   .screenshotGrid img { width: min(100%, 340px); }
+  .screenshotGrid.desktopShots img { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .page .name { animation: none; } .page * { transition: none !important; } }

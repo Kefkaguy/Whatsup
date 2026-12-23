@@ -75,7 +75,7 @@ export default function PrivacyPage() {
             </Reveal>
             <Reveal as="section" id="kefcull" className={styles.section}>
               <span className={styles.eyebrow}>04 / KefCull</span><h2>Your photo collection stays on your computer.</h2>
-              <p>KefCull is a private, offline photo culling app for Windows. Photos, previews, analysis results, ratings, and review decisions remain on your computer. Photos are not uploaded for analysis; all bundled model inference runs locally.</p>
+              <p>KefCull is a private, offline photo culling app for Windows. Photos, previews, analysis results, ratings, and review decisions remain on your computer. Photos are not uploaded for analysis; all bundled model inference runs locally. Lens checks are measured on your computer too, and their reports are saved there.</p>
               <div className={styles.subsection}><h3>Catalog organization and review</h3><p>Suggested subject folders organize your catalog without moving the original files. Keep and reject decisions are saved locally. Rejecting a photo does not delete its original, and KefCull does not identify individual people or automatically keep or reject images.</p></div>
               <div className={styles.subsection}><h3>Exporting your favorites</h3><p>When you choose an export destination, KefCull copies the original files, preserves their bytes, verifies the copies, and handles filename conflicts without overwriting existing files.</p></div>
               <Link href="/support/kefcull" className={styles.textLink}>Help with KefCull <ArrowUpRight size={16} /></Link>

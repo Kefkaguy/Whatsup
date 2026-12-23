@@ -9,7 +9,7 @@ import CollectionLayout from "@/components/CollectionLayout"
 import PosterRow from "@/components/motion/PosterRow"
 import Stretch from "@/components/motion/Stretch"
 import Tidy from "@/components/motion/Tidy"
-import { messyPosters } from "@/components/motion/AppScenes"
+import { messyPosters, messyWindows } from "@/components/motion/AppScenes"
 import { gsap, MOTION_OK, useIsoLayoutEffect } from "@/lib/gsap"
 import { appCollections } from "@/lib/apps"
 import { getAppIcon, getAppImages, getAppTheme, isDark, themeVars } from "@/lib/app-themes"
@@ -37,11 +37,11 @@ export default function AppProductPage({ app }) {
     mm.add(MOTION_OK, () => {
       const posters = hero.current.querySelectorAll("[data-poster]")
       const emblem = hero.current.querySelector("[data-emblem]")
-      if (posters.length) gsap.from(posters, { ...messyPosters, duration: 1.3, ease: "back.out(1.2)", stagger: 0.07, delay: 0.35 })
+      if (posters.length) gsap.from(posters, { ...(windows ? messyWindows : messyPosters), duration: 1.3, ease: "back.out(1.2)", stagger: 0.07, delay: 0.35 })
       if (emblem) gsap.from(emblem, { rotation: -200, scale: 0.5, duration: 1.5, ease: "back.out(1.2)", delay: 0.2 })
     })
     return () => mm.revert()
-  }, [app.slug])
+  }, [app.slug, windows])
 
   return <CollectionLayout>
     <Head><title>{`${app.name} | KefCore`}</title><meta name="description" content={app.shortDescription} /><link rel="canonical" href={`https://www.kefcore.com/${app.slug}`} /></Head>
@@ -57,7 +57,7 @@ export default function AppProductPage({ app }) {
             <div className={styles.actions}><AppStoreLink app={app} className={styles.downloadButton} /><Link href={`/support/${app.slug}`} className="line-link">Get support</Link></div>
             {(app.productNote || !comingSoon) && <p className={styles.heroNote}>{app.productNote || "No account needed. Your data stays on your device."}</p>}
           </div>
-          <PosterRow images={heroImages} icon={icon} name={app.name} priority />
+          <PosterRow images={heroImages} icon={icon} name={app.name} wide={windows} priority />
         </div>
       </section>
 
@@ -68,7 +68,7 @@ export default function AppProductPage({ app }) {
 
       {app.productSections?.length > 0 && <div className={styles.stories}>{app.productSections.map(section => <section id={section.id} className={styles.story} key={section.id}><h2>{section.title}</h2><Reveal><p>{section.text}</p><ul className={styles.featureList}>{section.points.map(point => <li key={point}>{point}</li>)}</ul></Reveal></section>)}</div>}
 
-      {images.length > 0 && <section className={styles.screenshots} aria-labelledby="screenshots-heading"><h2 id="screenshots-heading">Inside {app.name}</h2><Tidy className={styles.screenshotGrid}>{images.map((image, index) => <Image key={image.url + index} src={image.url} alt={image.alt} width={600} height={1300} sizes="(max-width: 700px) 80vw, 31vw" />)}</Tidy></section>}
+      {images.length > 0 && <section className={styles.screenshots} aria-labelledby="screenshots-heading"><h2 id="screenshots-heading">Inside {app.name}</h2><Tidy className={`${styles.screenshotGrid} ${windows ? styles.desktopShots : ""}`}>{images.map((image, index) => <Image key={image.url + index} src={image.url} alt={image.alt} width={windows ? 1920 : 600} height={windows ? 1200 : 1300} sizes={windows ? "95vw" : "(max-width: 700px) 80vw, 31vw"} />)}</Tidy></section>}
 
       <section className={styles.details}>
         <div className={styles.detailCard}>{pro ? <><h2>{app.name} Pro</h2><p>Expanded tools for more insight and customization. Explore the available in-app upgrades in {app.name}.</p><ul className={styles.featureList}>{app.proFeatures.map(feature => <li key={feature}>{feature}</li>)}</ul></> : <><h2>{app.detailHeading || "Your wishlist, with room to think."}</h2>{(app.detailHeading ? app.descriptionParagraphs : app.descriptionParagraphs?.slice(1))?.map(text => <p key={text}>{text}</p>)}</>}</div>
