@@ -5,6 +5,7 @@ import { ArrowUpRight } from "lucide-react"
 import { gsap, useIsoLayoutEffect } from "@/lib/gsap"
 import { getAppIcon, getAppImages, getAppTheme, themeVars } from "@/lib/app-themes"
 import { lineEm } from "@/lib/type-fit"
+import { isFileDownload } from "@/components/AppStoreLink"
 import PosterRow from "./PosterRow"
 import styles from "./AppScenes.module.css"
 
@@ -49,7 +50,7 @@ export default function AppScenes({ apps }) {
               <p className={styles.headline}>{app.headline}</p>
               <p className={styles.description}>{app.shortDescription}</p>
               <div className={styles.actions}>
-                {app.status === "released" && link ? <a href={link} target="_blank" rel="noopener noreferrer" className="btn btn-scene">{windows ? "Download for Windows" : "Get it on the App Store"}<span className="sr-only">: {app.name} (opens in a new tab)</span><ArrowUpRight size={18} aria-hidden="true" /></a> : <span>Coming soon</span>}
+                {app.status === "released" && link ? <a href={link} {...(isFileDownload(link) ? {} : { target: "_blank", rel: "noopener noreferrer" })} className="btn btn-scene">{windows ? "Download for Windows" : "Get it on the App Store"}<span className="sr-only">: {app.name}{isFileDownload(link) ? "" : " (opens in a new tab)"}</span><ArrowUpRight size={18} aria-hidden="true" /></a> : <span>Coming soon</span>}
                 <Link href={`/${app.slug}`} className="line-link">See how {app.name} works</Link>
               </div>
             </div>
